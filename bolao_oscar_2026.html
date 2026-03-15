@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dim: #8B6914;
+    --bg: #0A0A0F;
+    --surface: #12121A;
+    --surface2: #1C1C28;
+    --border: rgba(201,168,76,0.2);
+    --text: #F0EAD6;
+    --text-muted: #8A8070;
+    --accent: #E8C547;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* STAR FIELD */
+  .stars {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: rgba(240,208,128,0.4);
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:0.9} }
+
+  /* HEADER */
+  .header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 48px 24px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(201,168,76,0.05) 0%, transparent 100%);
+  }
+  .oscar-icon { font-size: 48px; margin-bottom: 8px; filter: drop-shadow(0 0 20px rgba(201,168,76,0.6)); }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .header h1 em { font-style: italic; color: var(--accent); }
+  .header p { color: var(--text-muted); margin-top: 8px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .gold-line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 16px auto; }
+
+  /* NAME INPUT */
+  .name-section {
+    position: relative; z-index: 10;
+    max-width: 600px; margin: 32px auto;
+    padding: 0 20px;
+  }
+  .name-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex; gap: 12px; align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .name-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 6px; }
+  .name-input-wrap { flex: 1; min-width: 200px; }
+  .name-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { border-color: var(--gold); }
+  .name-input::placeholder { color: var(--text-muted); }
+
+  /* PROGRESS */
+  .progress-section {
+    position: relative; z-index: 10;
+    max-width: 960px; margin: 0 auto 24px;
+    padding: 0 20px;
+  }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold-light)); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .progress-text { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .progress-count { color: var(--gold); font-weight: 500; }
+
+  /* CATEGORIES */
+  .categories {
+    position: relative; z-index: 10;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .cat-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-2px); }
+  .cat-card.voted { border-color: rgba(201,168,76,0.6); }
+
+  .cat-header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cat-num { font-size: 11px; color: var(--gold-dim); font-weight: 500; min-width: 22px; }
+  .cat-title { font-family: 'Playfair Display', serif; font-size: 14px; color: var(--gold-light); line-height: 1.3; }
+  .voted-badge {
+    margin-left: auto;
+    font-size: 11px; color: var(--bg);
+    background: var(--gold);
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+  .cat-card.voted .voted-badge { opacity: 1; }
+
+  .cat-options { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 8px;
+    line-height: 1.4;
+  }
+  .option-btn:hover { background: var(--surface2); border-color: var(--border); }
+  .option-btn.selected {
+    background: rgba(201,168,76,0.12);
+    border-color: rgba(201,168,76,0.5);
+    color: var(--gold-light);
+  }
+  .option-btn .check {
+    width: 16px; height: 16px;
+    border: 1px solid var(--text-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .option-btn.selected .check {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .option-btn.selected .check::after { content: '✓'; font-size: 10px; color: var(--bg); font-weight: 700; }
+  .sub-name { font-size: 11px; color: var(--text-muted); display: block; }
+
+  /* EXPORT SECTION */
+  .export-section {
+    position: relative; z-index: 10;
+    max-width: 600px; margin: 0 auto 60px;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .export-btn {
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s, transform 0.2s;
+    width: 100%;
+    margin-top: 20px;
+  }
+  .export-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .export-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .result-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: 'DM Sans', monospace;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .copy-btn {
+    margin-top: 12px;
+    background: var(--surface2);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: rgba(201,168,76,0.1); }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .cat-card { animation: fadeIn 0.4s ease both; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="header">
+  <div class="oscar-icon">🏆</div>
+  <h1>Bolão do <em>Oscar</em> 2026</h1>
+  <div class="gold-line"></div>
+  <p>98ª Cerimônia · 15 de Março de 2026 · Los Angeles</p>
+</div>
+
+<div class="name-section">
+  <div class="name-card">
+    <div class="name-input-wrap">
+      <label>Seu nome no bolão</label>
+      <input class="name-input" id="playerName" type="text" placeholder="Ex: Maria Silva" maxlength="40">
+    </div>
+  </div>
+</div>
+
+<div class="progress-section">
+  <div class="progress-text">
+    <span>Categorias votadas</span>
+    <span class="progress-count"><span id="votedCount">0</span> / <span id="totalCount">0</span></span>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+</div>
+
+<div class="categories" id="categories"></div>
+
+<div class="export-section">
+  <button class="export-btn" id="exportBtn" onclick="exportVotes()">📋 Ver Meu Bolão Completo</button>
+  <div class="result-box" id="resultBox"></div>
+  <button class="copy-btn" id="copyBtn" style="display:none" onclick="copyResult()">Copiar para área de transferência</button>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id: 'melhor_filme', title: 'Melhor Filme', options: [
+    { label: 'Bugonia' }, { label: 'F1' }, { label: 'Frankenstein' }, { label: 'Hamnet' },
+    { label: 'Marty Supreme' }, { label: 'Uma Batalha Após a Outra' }, { label: 'O Agente Secreto' },
+    { label: 'Valor Sentimental' }, { label: 'Pecadores' }, { label: 'Sonhos de Trem' }
+  ]},
+  { id: 'direcao', title: 'Melhor Direção', options: [
+    { label: 'Chloé Zhao', sub: 'Hamnet' }, { label: 'Josh Safdie', sub: 'Marty Supreme' },
+    { label: 'Paul Thomas Anderson', sub: 'Uma Batalha Após a Outra' },
+    { label: 'Joachim Trier', sub: 'Valor Sentimental' }, { label: 'Ryan Coogler', sub: 'Pecadores' }
+  ]},
+  { id: 'ator', title: 'Melhor Ator', options: [
+    { label: 'Timothée Chalamet', sub: 'Marty Supreme' }, { label: 'Leonardo DiCaprio', sub: 'Uma Batalha Após a Outra' },
+    { label: 'Ethan Hawke', sub: 'Blue Moon' }, { label: 'Michael B. Jordan', sub: 'Pecadores' },
+    { label: 'Wagner Moura', sub: 'O Agente Secreto' }
+  ]},
+  { id: 'atriz', title: 'Melhor Atriz', options: [
+    { label: 'Jessie Buckley', sub: 'Hamnet' }, { label: 'Rose Byrne', sub: 'Se Eu Tivesse Pernas...' },
+    { label: 'Kate Hudson', sub: 'Song Sung Blue' }, { label: 'Renat Reinsve', sub: 'Valor Sentimental' },
+    { label: 'Emma Stone', sub: 'Bugonia' }
+  ]},
+  { id: 'ator_coadj', title: 'Melhor Ator Coadjuvante', options: [
+    { label: 'Benicio del Toro', sub: 'Uma Batalha Após a Outra' }, { label: 'Jacob Elordi', sub: 'Frankenstein' },
+    { label: 'Delroy Lindo', sub: 'Pecadores' }, { label: 'Sean Penn', sub: 'Uma Batalha Após a Outra' },
+    { label: 'Stellan Skarsgård', sub: 'Valor Sentimental' }
+  ]},
+  { id: 'atriz_coadj', title: 'Melhor Atriz Coadjuvante', options: [
+    { label: 'Elle Fanning', sub: 'Valor Sentimental' }, { label: 'Inga Ibsdotter Lilleaas', sub: 'Valor Sentimental' },
+    { label: 'Amy Madigan', sub: 'A Hora do Mal' }, { label: 'Wunmi Mosaku', sub: 'Pecadores' },
+    { label: 'Teyana Taylor', sub: 'Uma Batalha Após a Outra' }
+  ]},
+  { id: 'elenco', title: 'Melhor Elenco', options: [
+    { label: 'Hamnet' }, { label: 'Marty Supreme' }, { label: 'Uma Batalha Após a Outra' },
+    { label: 'O Agente Secreto' }, { label: 'Pecadores' }
+  ]},
+  { id: 'roteiro_orig', title: 'Melhor Roteiro Original', options: [
+    { label: 'Blue Moon' }, { label: 'Foi Apenas Um Acidente' }, { label: 'Marty Supreme' },
+    { label: 'Valor Sentimental' }, { label: 'Pecadores' }
+  ]},
+  { id: 'roteiro_adap', title: 'Melhor Roteiro Adaptado', options: [
+    { label: 'Bugonia' }, { label: 'Frankenstein' }, { label: 'Hamnet' },
+    { label: 'Uma Batalha Após a Outra' }, { label: 'Sonhos de Trem' }
+  ]},
+  { id: 'animacao', title: 'Melhor Filme de Animação', options: [
+    { label: 'Arco' }, { label: 'Elio' }, { label: 'Guerreiras do K-pop' },
+    { label: 'A Pequena Amélie' }, { label: 'Zootopia 2' }
+  ]},
+  { id: 'internacional', title: 'Melhor Filme Internacional', options: [
+    { label: 'O Agente Secreto' }, { label: 'Foi Apenas Um Acidente' }, { label: 'Valor Sentimental' },
+    { label: 'Sirat' }, { label: 'The Voice of Hind Rajab' }
+  ]},
+  { id: 'doc_longa', title: 'Melhor Documentário Longa', options: [
+    { label: 'Alabama: Presos no Alabama' }, { label: 'Embaixo da Luz Neon' },
+    { label: 'Cutting Through Rocks' }, { label: 'Mr Nobody Against Putin' }, { label: 'A Vizinha Perfeita' }
+  ]},
+  { id: 'doc_curta', title: 'Melhor Documentário Curta', options: [
+    { label: 'Quartos Vazios' }, { label: 'Armed Only with a Camera' }, { label: 'Children No More' },
+    { label: 'O Diabo Não Tem Descanso' }, { label: 'Perfectly A Strangeness' }
+  ]},
+  { id: 'curta_live', title: 'Melhor Curta Live Action', options: [
+    { label: "Butcher's Stain" }, { label: 'A Friend of Dorothy' }, { label: "Jane Austen's Period Drama" },
+    { label: 'The Singers' }, { label: 'Two People Exchanging Saliva' }
+  ]},
+  { id: 'curta_anim', title: 'Melhor Curta Animação', options: [
+    { label: 'Butterfly' }, { label: 'Forevergreen' }, { label: 'The Girl Who Cried Pearls' },
+    { label: 'Retirement Plan' }, { label: 'The Three Sisters' }
+  ]},
+  { id: 'trilha', title: 'Melhor Trilha Sonora', options: [
+    { label: 'Bugonia' }, { label: 'Frankenstein' }, { label: 'Hamnet' },
+    { label: 'Uma Batalha Após a Outra' }, { label: 'Pecadores' }
+  ]},
+  { id: 'cancao', title: 'Melhor Canção Original', options: [
+    { label: '"Dear Me"', sub: 'Diane Warren: Relentless' }, { label: '"Golden"', sub: 'Guerreiras do K-pop' },
+    { label: '"I Lied To You"', sub: 'Pecadores' }, { label: '"Sweet Dreams of Joy"', sub: 'Viva Verdi!' },
+    { label: '"Sonhos de Trem"', sub: 'Sonhos de Trem' }
+  ]},
+  { id: 'som', title: 'Melhor Som', options: [
+    { label: 'F1' }, { label: 'Frankenstein' }, { label: 'Uma Batalha Após a Outra' },
+    { label: 'Pecadores' }, { label: 'Sirāt' }
+  ]},
+  { id: 'fotografia', title: 'Melhor Fotografia', options: [
+    { label: 'Frankenstein' }, { label: 'Marty Supreme' }, { label: 'Uma Batalha Após a Outra' },
+    { label: 'Pecadores' }, { label: 'Sonhos de Trem' }
+  ]},
+  { id: 'producao', title: 'Melhor Design de Produção', options: [
+    { label: 'Frankenstein' }, { label: 'Hamnet' }, { label: 'Marty Supreme' },
+    { label: 'Uma Batalha Após a Outra' }, { label: 'Pecadores' }
+  ]},
+  { id: 'figurino', title: 'Melhor Figurino', options: [
+    { label: 'Avatar: Fogo e Cinzas' }, { label: 'Frankenstein' }, { label: 'Hamnet' },
+    { label: 'Marty Supreme' }, { label: 'Pecadores' }
+  ]},
+  { id: 'maquiagem', title: 'Melhor Cabelo e Maquiagem', options: [
+    { label: 'Frankenstein' }, { label: 'Kokuho' }, { label: 'Pecadores' },
+    { label: 'Coração de Lutador' }, { label: 'A Meia-Irmã Feia' }
+  ]},
+  { id: 'montagem', title: 'Melhor Montagem', options: [
+    { label: 'F1' }, { label: 'Marty Supreme' }, { label: 'Uma Batalha Após a Outra' },
+    { label: 'Valor Sentimental' }, { label: 'Pecadores' }
+  ]},
+  { id: 'efeitos', title: 'Melhores Efeitos Visuais', options: [
+    { label: 'Avatar: Fogo e Cinzas' }, { label: 'F1' }, { label: 'Jurassic World: Recomeço' },
+    { label: 'O Ônibus Perdido' }, { label: 'Pecadores' }
+  ]}
+];
+
+const votes = {};
+
+function init() {
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*4}s;opacity:${0.2+Math.random()*0.6}`;
+    starsEl.appendChild(s);
+  }
+
+  // Categories
+  const container = document.getElementById('categories');
+  document.getElementById('totalCount').textContent = CATEGORIES.length;
+
+  CATEGORIES.forEach((cat, ci) => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.id = 'card_' + cat.id;
+    card.style.animationDelay = (ci * 0.03) + 's';
+
+    const opts = cat.options.map((opt, oi) => `
+      <button class="option-btn" id="opt_${cat.id}_${oi}" onclick="vote('${cat.id}', ${oi}, '${opt.label.replace(/'/g,"\\'")}')">
+        <span class="check"></span>
+        <span>${opt.label}${opt.sub ? `<span class="sub-name">${opt.sub}</span>` : ''}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="cat-header">
+        <span class="cat-num">${String(ci+1).padStart(2,'0')}</span>
+        <span class="cat-title">${cat.title}</span>
+        <span class="voted-badge">✓ Votado</span>
+      </div>
+      <div class="cat-options">${opts}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function vote(catId, optIdx, label) {
+  votes[catId] = { idx: optIdx, label };
+
+  // Update UI for this category
+  const cat = CATEGORIES.find(c => c.id === catId);
+  cat.options.forEach((_, i) => {
+    const btn = document.getElementById(`opt_${catId}_${i}`);
+    btn.classList.toggle('selected', i === optIdx);
+  });
+
+  const card = document.getElementById('card_' + catId);
+  card.classList.add('voted');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const voted = Object.keys(votes).length;
+  const total = CATEGORIES.length;
+  document.getElementById('votedCount').textContent = voted;
+  document.getElementById('progressBar').style.width = (voted/total*100) + '%';
+}
+
+function exportVotes() {
+  const name = document.getElementById('playerName').value.trim() || 'Participante';
+  const voted = Object.keys(votes).length;
+  const total = CATEGORIES.length;
+
+  let text = `🏆 BOLÃO DO OSCAR 2026\n`;
+  text += `━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  text += `👤 ${name}\n`;
+  text += `📅 15 de Março de 2026\n`;
+  text += `✅ ${voted}/${total} categorias votadas\n`;
+  text += `━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+  CATEGORIES.forEach((cat, i) => {
+    const v = votes[cat.id];
+    text += `${String(i+1).padStart(2,'0')}. ${cat.title}\n`;
+    text += `    → ${v ? v.label : '(não votado)'}\n\n`;
+  });
+
+  text += `━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  text += `Gerado em ${new Date().toLocaleString('pt-BR')}`;
+
+  const box = document.getElementById('resultBox');
+  box.textContent = text;
+  box.classList.add('show');
+  document.getElementById('copyBtn').style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyResult() {
+  const text = document.getElementById('resultBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar para área de transferência', 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
